@@ -1,0 +1,29 @@
+{
+  "name": "@calldesk/server",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "test": "node --test src/tests/*.test.js",
+    "test:integration": "node --test src/tests/*.integration.js"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.0",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.3.2",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^9.4.0",
+    "winston": "^3.19.0",
+    "zod": "^4.3.0",
+    "axios": "^1.22.0",
+    "csv-parse": "^6.1.0",
+    "libphonenumber-js": "^1.12.0",
+    "socket.io": "^4.8.1"
+  }
+}

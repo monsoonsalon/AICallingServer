@@ -69,7 +69,7 @@ export function outboundPayload(call, { webhookUrl, toolToken, storeName, sendLe
     if (storeName) variables.store_name = storeName;
   }
   if (call.transferMode === 'dynamic') {
-    Object.assign(variables, { desk_call_id: String(call._id), desk_route_token: toolToken, transfer_phone: '' });
+    Object.assign(variables, { desk_call_id: String(call._id), desk_route_token: toolToken });
   }
   return {
     app_config: {

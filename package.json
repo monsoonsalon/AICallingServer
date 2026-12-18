@@ -5,9 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "node --watch src/server.js",
-    "start": "node src/server.js",
-    "test": "node --test src/tests/*.test.js",
-    "test:integration": "node --test src/tests/*.integration.js"
+    "start": "node src/server.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

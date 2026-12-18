@@ -43,11 +43,12 @@ export function makeHumanService({ notify }) {
     return employee;
   }
 
-  async function assign(env, data, authHeader) {
+  async function assign(env, data, authHeader, { dryRun = false } = {}) {
     if (!env.SARVAM_TOOL_TOKEN
       || !authHeader?.startsWith('Bearer ') || !matchesDigest(authHeader.slice(7), digest(env.SARVAM_TOOL_TOKEN))) {
       throw new HttpError(401, 'TOOL_AUTH_REQUIRED', 'Tool credentials are required.');
     }
+    if (dryRun) return { available: false, transfer_phone: '' };
     const call = await Call.findOne({
       _id: data.call_id, mode: 'live', transferMode: 'dynamic', activePhone: { $exists: true }, finishedAt: { $exists: false },
     }).select('+toolHash');

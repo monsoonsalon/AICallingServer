@@ -71,7 +71,7 @@ export async function dashboard(days) {
   const end = new Date();
   const today = indiaDayStart(end);
   const since = new Date(today.getTime() - (days - 1) * 86_400_000);
-  const callbackFilter = { archived: false, callbackAt: { $gte: end }, status: 'callback_requested' };
+  const callbackFilter = { archived: false, status: 'callback_requested' };
   const [calls, recent, scheduled, callbacks, usage, settings] = await Promise.all([
     Call.aggregate([
       { $match: { mode: 'live', createdAt: { $gte: since, $lte: end } } },

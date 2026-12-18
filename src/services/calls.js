@@ -179,7 +179,9 @@ export function makeCallService(env, { sarvam, shopify, humans, notify, logger, 
       });
     } else if (contacted) {
       const update = { lastContactedAt: call.createdAt };
-      if (call.callbackAt) Object.assign(update, { status: 'callback_requested', callbackAt: call.callbackAt });
+      if (call.callbackAt || call.variables?.disposition === 'callback_requested') {
+        Object.assign(update, { status: 'callback_requested', callbackAt: call.callbackAt ?? null });
+      }
       else if (call.transferStatus === 'connected') update.status = 'transferred';
       else if (call.interest !== 'unknown') update.status = call.interest;
       await Lead.updateOne({

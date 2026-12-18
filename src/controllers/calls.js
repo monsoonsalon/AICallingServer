@@ -97,7 +97,9 @@ export function makeCallsController(env, { calls, humans, sarvam }) {
       return res.sendStatus(204);
     },
     async assign(req, res) {
-      const result = await humans.assign(env, validate(assignmentInput, req.body), req.get('authorization'));
+      const dryRun = req.get('x-calldesk-dry-run') === 'true';
+      const data = dryRun ? undefined : validate(assignmentInput, req.body);
+      const result = await humans.assign(env, data, req.get('authorization'), { dryRun });
       return res.json(result);
     },
   };

@@ -39,3 +39,26 @@ test('bulk worker resumes from an existing request without submitting a second c
   assert.equal(batch.items[0].result,'requested');
   assert.equal(batch.status,'finished');
 });
+
+test('three concurrent handoffs share one available employee until released', async t => {
+  const { HumanAgent } = await import('../models/index.js');
+  const { makeHumanService } = await import('../services/humans.js');
+  const service = makeHumanService({notify() {}});
+  const employee = { _id:'employee', phone:'+12025550101' };
+  let heldFor;
+  t.mock.method(Call, 'updateOne', async () => ({matchedCount:1}));
+  t.mock.method(HumanAgent, 'findOne', async filter => heldFor === filter.heldFor ? employee : null);
+  t.mock.method(HumanAgent, 'findOneAndUpdate', async (filter, update) => {
+    assert.deepEqual(filter.heldFor, {$exists:false});
+    assert.equal(filter.availability, 'available');
+    if (heldFor) return null;
+    heldFor = update.$set.heldFor;
+    return employee;
+  });
+  t.mock.method(HumanAgent, 'updateOne', async filter => { if (heldFor === filter.heldFor) heldFor = undefined; });
+  const reserve = id => service.reserve({_id:id, transferMode:'dynamic'}, '20261218/'+id);
+  const results = await Promise.all(['one','two','three'].map(reserve));
+  assert.equal(results.filter(Boolean).length,1);
+  await service.release(heldFor);
+  assert.equal(await reserve('four'), employee);
+});

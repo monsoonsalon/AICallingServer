@@ -24,15 +24,13 @@ const leadFields = {
   name, email: z.union([z.literal(''), z.email()]).default(''), notes: z.string().trim().max(2000).default(''),
   dnd: z.boolean().default(false), status: leadStatus.default('new'), callbackAt: date.nullish(),
 };
-const requiresCallback = input => input.status !== 'callback_requested' || Boolean(input.callbackAt);
-const callbackError = { path: ['callbackAt'], message: 'Provide a callback date and time.' };
 export const newLead = z.strictObject({
   ...leadFields, phone, consent: consentFields.consent.default(false), consentSource: consentFields.consentSource.default(''),
-}).refine(requiresCallback, callbackError);
+});
 export const editLead = z.strictObject({
   ...leadFields, consent: consentFields.consent.optional(), consentSource: consentFields.consentSource.optional(),
   voiceConsentCheckoutId: checkoutId.optional(),
-}).refine(requiresCallback, callbackError);
+});
 export const agentInput = z.strictObject({
   name, phone: callerPhone, appId: short, appVersion: z.number().int().min(1).max(1_000_000_000), connectionId: short,
   language: z.enum(['Hindi', 'English', 'Hinglish']),

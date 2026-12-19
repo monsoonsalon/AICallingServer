@@ -14,8 +14,8 @@ const abandonedQuery = `query CheckoutRecoveryLeads($cursor: String, $filter: St
     pageInfo { hasNextPage endCursor }
   }
 }`;
-const eligibilityQuery = `query CheckoutRecoveryEligibility($id: ID!, $filter: String!) {
-  abandonedCheckouts(first: 2, query: $filter) { nodes { ${checkoutFields} } }
+const eligibilityQuery = `query CheckoutRecoveryEligibility($id: ID!) {
+  node(id: $id) { __typename ... on AbandonedCheckout { ${checkoutFields} } }
   abandonmentByAbandonedCheckoutId(abandonedCheckoutId: $id) { customerHasNoOrderSinceAbandonment }
 }`;
 
@@ -135,12 +135,11 @@ export function makeShopify(env, http, now = () => Date.now()) {
       return data.abandonedCheckouts;
     },
     async recheck(id) {
-      const match = shopifyCheckoutId.exec(id);
-      if (!match) throw new HttpError(422, 'BAD_CHECKOUT_ID', 'This lead has an invalid Shopify checkout ID.');
-      const data = await graphql(eligibilityQuery, { id, filter: `id:${match[1]}` });
-      if (!Array.isArray(data.abandonedCheckouts?.nodes)) throw badResponse();
+      if (!shopifyCheckoutId.test(id)) throw new HttpError(422, 'BAD_CHECKOUT_ID', 'This lead has an invalid Shopify checkout ID.');
+      const data = await graphql(eligibilityQuery, { id });
+      if (data.node !== null && (data.node?.__typename !== 'AbandonedCheckout' || data.node?.id !== id)) throw badResponse();
       return {
-        checkout: data.abandonedCheckouts.nodes.find(row => row.id === id),
+        checkout: data.node,
         noOrder: data.abandonmentByAbandonedCheckoutId?.customerHasNoOrderSinceAbandonment,
       };
     },
